@@ -1,0 +1,48 @@
+{
+  "n": 10,
+  "kids_csv": "/data/inputs/sewish/prompts_batch_of_10.json",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "region": "eu-north1",
+  "platform": "gpu-h100-sxm",
+  "preset": "1gpu-16vcpu-200gb",
+  "billing": "preemptible",
+  "started_at": "2026-12-08T20:46:56.341298+00:00",
+  "finished_at": "2026-12-08T20:48:02.436813+00:00",
+  "runtime_s": 66.096,
+  "steps": {
+    "text": {
+      "load_s": null,
+      "latency_s": {
+        "SW_001": 0.027,
+        "SW_002": 0.027,
+        "SW_003": 0.026,
+        "SW_004": 0.026,
+        "SW_005": 0.027,
+        "SW_006": 0.03,
+        "SW_007": 0.044,
+        "SW_008": 0.028,
+        "SW_009": 0.026,
+        "SW_010": 0.026
+      },
+      "median_s": 0.027,
+      "total_s": 0.287
+    },
+    "illustration": {
+      "load_s": 52.227,
+      "latency_s": {
+        "SW_001": 6.206,
+        "SW_002": 0.753,
+        "SW_003": 0.768,
+        "SW_004": 0.803,
+        "SW_005": 0.756,
+        "SW_006": 0.748,
+        "SW_007": 0.776,
+        "SW_008": 0.803,
+        "SW_009": 0.813,
+        "SW_010": 0.868
+      },
+      "median_s": 0.79,
+      "total_s": 65.521
+    }
+  }
+}

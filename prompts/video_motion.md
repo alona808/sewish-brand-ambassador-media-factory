@@ -1,0 +1,1 @@
+2D flat vector animation of {mascot_name} maintaining strict character consistency. Keep the same orange-red side-swept hair, emerald-green eyes, light-blue denim jacket, yellow T-shirt, light-blue cropped jeans, and yellow sneakers. {video_motion_prompt}. Keep product shape stable and recognizable. Flat colors, bold outlines, no 3D morphing, clean static background.

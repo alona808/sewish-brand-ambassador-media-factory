@@ -1,0 +1,47 @@
+
+.DS_Store
+.idea
+*.tfstate
+*.tfstate.*
+**.terraform
+**.terraform.lock.*
+**google_credentials.json
+**logs/
+**.env
+.env.*
+!.env.example
+*Zone.Identifier
+*.pem
+*.key
+**__pycache__/
+.history
+**/ny_taxi_postgres_data/*
+serving_dir
+.ipynb_checkpoints/
+!week_6_stream_processing/avro_example/data/rides.csv
+.vscode/
+
+# Local course environments and generated media evidence
+.DEV/
+.venv/
+.env/
+runs/
+/TEMP_COURSE_REPO_ARCHIVE/
+/TEMP_DIFF_DRAFTS/
+/BRAND_ASSETS.md
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Development cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/

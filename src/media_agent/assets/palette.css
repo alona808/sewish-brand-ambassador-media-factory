@@ -1,0 +1,26 @@
+/* Categorical Palette */
+:root {
+    --color-category-1: #1f77b4;
+    --color-category-2: #ff7f0e;
+    --color-category-3: #2ca02c;
+    --color-category-4: #d62728;
+    --color-category-5: #9467bd;
+    --color-category-6: #8c564b;
+    --color-category-7: #e377c2;
+    --color-category-8: #7f7f7f;
+    --color-category-9: #bcbd22;
+    --color-category-10: #17becf;
+}
+
+/* Sequential Palette */
+:root {
+    --color-sequential-1: #f7fbff;
+    --color-sequential-2: #deebf7;
+    --color-sequential-3: #c6dbef;
+    --color-sequential-4: #9ecae1;
+    --color-sequential-5: #6baed6;
+    --color-sequential-6: #4292c6;
+    --color-sequential-7: #2171b5;
+    --color-sequential-8: #08519c;
+    --color-sequential-9: #08306b;
+}

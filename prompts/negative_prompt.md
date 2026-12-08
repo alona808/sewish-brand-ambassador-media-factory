@@ -1,0 +1,1 @@
+close-up portrait, character filling frame, empty backdrop, duplicate character, cropped character, extra limbs, distorted hands, antenna, animal ears, photorealism, 3D render, heavy shading, watermark, gibberish text
