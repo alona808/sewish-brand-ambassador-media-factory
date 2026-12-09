@@ -56,7 +56,7 @@ aws s3 ls \
 
 Check dataset, prompt templates, Python worker and model configuration. Listing confirms presence, not contents or runtime compatibility. Ensure the submission script's own preflight checks the same `inputs/sewish/` prefix.
 
-## 3. Dry runs — no GPU Job creation
+## 3. Dry runs Examples — no GPU Job creation
 
 ```bash
 bash -n scripts/submit_image_job.sh
@@ -108,6 +108,20 @@ MODEL=flux RESOLUTION=1024x1024 \
 ```bash
 MODEL=qwen RESOLUTION=1024x1024 \
   bash scripts/submit_image_job.sh
+```
+
+### ERNIE
+
+```
+MODEL=ernie RESOLUTION=1024x1024 \
+bash scripts/submit_image_job.sh
+```
+
+### Z-Image
+
+```
+MODEL=zimage RESOLUTION=1024x1024 \
+bash scripts/submit_image_job.sh
 ```
 
 Record the actual Nebius Job ID and Job name. Keep prompts, seed, record set and resolution fixed. Record GPU type and billing mode: the reviewed submission script uses preemptible H100, which may differ from the original SANA baseline.

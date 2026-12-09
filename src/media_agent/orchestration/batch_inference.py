@@ -167,6 +167,8 @@ class ImageModel(StrEnum):
     SANA = "sana"
     FLUX = "flux"
     QWEN = "qwen"
+    ERNIE = "ernie"
+    ZIMAGE = "zimage"
 
 def load_kids(n: int, path: Path = PROMPTS_JSON) -> list[KidProfile]:
     """The first n records from the prompts JSON."""
@@ -233,6 +235,22 @@ def load_image_model(model: ImageModel = ImageModel.SANA):
         )
         pipe.enable_model_cpu_offload()
         return pipe
+    if model == ImageModel.ERNIE:
+        from diffusers import ErnieImagePipeline
+
+        return ErnieImagePipeline.from_pretrained(
+            "baidu/ERNIE-Image",
+            torch_dtype=torch.bfloat16,
+        ).to("cuda")
+
+    if model == ImageModel.ZIMAGE:
+        from diffusers import ZImagePipeline
+
+        return ZImagePipeline.from_pretrained(
+            "Tongyi-MAI/Z-Image",
+            torch_dtype=torch.bfloat16,
+            low_cpu_mem_usage=False,
+        ).to("cuda")
 
     raise ValueError(f"Unsupported model: {model}")
 
@@ -271,6 +289,26 @@ def draw_illustration(
             "true_cfg_scale": 4.0,
             "negative_prompt": negative_prompt,
         }
+    
+    elif model == ImageModel.ERNIE:
+        params = {
+            "width": SANA.width,
+            "height": SANA.height,
+            "num_inference_steps": 50,
+            "guidance_scale": 4.0,
+            "use_pe": False,
+        }
+
+    elif model == ImageModel.ZIMAGE:
+        params = {
+            "width": SANA.width,
+            "height": SANA.height,
+            "num_inference_steps": 50,
+            "guidance_scale": 4.0,
+            "cfg_normalization": False,
+            "negative_prompt": negative_prompt,
+        }
+
 
     else:
         raise ValueError(f"Unsupported model: {model}")
