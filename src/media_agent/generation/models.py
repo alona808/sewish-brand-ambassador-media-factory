@@ -10,8 +10,8 @@ class ImageSpec(BaseModel):
     model: str
     model_revision: str | None = None
     variant: str = "fp16"
-    width: int = 512
-    height: int = 512
+    width: int = 1024
+    height: int = 1024
     num_inference_steps: int = 20
     guidance_scale: float = 4.5
     negative_prompt: str = ""

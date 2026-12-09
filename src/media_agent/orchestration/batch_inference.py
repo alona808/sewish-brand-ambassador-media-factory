@@ -162,6 +162,11 @@ class RunMetrics(BaseModel):
     runtime_s: float
     steps: dict[Step, StepMetrics]
 
+# Added ImageModel enum for different image generation models
+class ImageModel(StrEnum):
+    SANA = "sana"
+    FLUX = "flux"
+    QWEN = "qwen"
 
 def load_kids(n: int, path: Path = PROMPTS_JSON) -> list[KidProfile]:
     """The first n records from the prompts JSON."""
@@ -205,31 +210,76 @@ def write_text(kid: KidProfile) -> CardText:
 # --- 2. illustration: Sana ----------------------------------------------------------------------
 
 
-def load_image_model() -> SanaPipeline:
-    """Sana on the GPU, pinned to one Hub commit (models.SANA)."""
-    return load_pipeline(SANA)
-
-
-def draw_illustration(pipe, prompt, negative_prompt=""):
+def load_image_model(model: ImageModel = ImageModel.SANA):
     import torch
 
-    generator = torch.Generator(device="cuda").manual_seed(SANA.seed)
+    if model == ImageModel.SANA:
+        return load_pipeline(SANA)
 
-    params = SANA.params | {"negative_prompt": negative_prompt}
+    if model == ImageModel.FLUX:
+        from diffusers import Flux2KleinPipeline
+
+        return Flux2KleinPipeline.from_pretrained(
+            "black-forest-labs/FLUX.2-klein-4B",
+            torch_dtype=torch.bfloat16,
+        ).to("cuda")
+
+    if model == ImageModel.QWEN:
+        from diffusers import QwenImagePipeline
+
+        pipe = QwenImagePipeline.from_pretrained(
+            "Qwen/Qwen-Image-2512",
+            torch_dtype=torch.bfloat16,
+        )
+        pipe.enable_model_cpu_offload()
+        return pipe
+
+    raise ValueError(f"Unsupported model: {model}")
+
+
+def draw_illustration(
+    pipe,
+    prompt: str,
+    negative_prompt: str = "",
+    model: ImageModel = ImageModel.SANA,
+) -> Image.Image:
+
+    import torch
+
+    generator = torch.Generator(
+        device="cuda"
+    ).manual_seed(SANA.seed)
+
+    if model == ImageModel.SANA:
+        params = SANA.params | {
+            "negative_prompt": negative_prompt
+        }
+
+    elif model == ImageModel.FLUX:
+        params = {
+            "width": SANA.width,
+            "height": SANA.height,
+            "num_inference_steps": 4,
+            "guidance_scale": 1.0,
+        }
+
+    elif model == ImageModel.QWEN:
+        params = {
+            "width": SANA.width,
+            "height": SANA.height,
+            "num_inference_steps": 50,
+            "true_cfg_scale": 4.0,
+            "negative_prompt": negative_prompt,
+        }
+
+    else:
+        raise ValueError(f"Unsupported model: {model}")
 
     return pipe(
         prompt=prompt,
+        generator=generator,
         **params,
-        generator=generator
     ).images[0]
-
-
-def draw_illustration_BKP(pipe: SanaPipeline, prompt: str) -> Image.Image:
-    """One illustration with the lesson's Sana settings and seed."""
-    import torch  # GPU-only package: imported where it's needed
-
-    generator = torch.Generator(device="cuda").manual_seed(SANA.seed)
-    return pipe(prompt=prompt, **SANA.params, generator=generator).images[0]
 
 
 
@@ -412,6 +462,7 @@ def run(
     platform: str | None = None,
     preset: str | None = None,
     billing: Billing | None = None,
+    model: ImageModel = ImageModel.SANA,
 ) -> Path:
     """Make cards for the first n kids in kids_csv, one step at a time.
 
@@ -437,7 +488,7 @@ def run(
 
     if Step.ILLUSTRATION in steps:
         stats = steps_metrics[Step.ILLUSTRATION]
-        pipe = load_model(Step.ILLUSTRATION, load_image_model, stats)
+        pipe = load_model(Step.ILLUSTRATION, lambda: load_image_model(model), stats)
         for i, folder in enumerate(folders, 1):
             with progress(Step.ILLUSTRATION, i, len(folders), folder.name, stats):
                 #illustration = draw_illustration(pipe, read_card(folder).image_prompt)
@@ -445,7 +496,8 @@ def run(
                 illustration = draw_illustration(
                     pipe, 
                     card.image_prompt, 
-                    card.negative_prompt
+                    card.negative_prompt,
+                    model=model,
                     )
                 illustration.save(folder / "illustration.png")
         del pipe
@@ -543,9 +595,13 @@ def main(
         Billing | None,
         typer.Option(help="regular or preemptible, matching the Job."),
     ] = None,
+    model: Annotated[
+        ImageModel,
+        typer.Option(help="Image generation model"),
+    ] = ImageModel.SANA,
 ) -> None:
     """Make SEWish mascot images for the first N records, one step at a time."""
-    run(n, out, step or (Step.TEXT, Step.ILLUSTRATION), kids, region, platform, preset, billing)
+    run(n, out, step or (Step.TEXT, Step.ILLUSTRATION), kids, region, platform, preset, billing, model)
 
 
 if __name__ == "__main__":
